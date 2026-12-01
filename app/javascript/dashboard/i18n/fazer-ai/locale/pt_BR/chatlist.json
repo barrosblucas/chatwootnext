@@ -3,6 +3,14 @@
     "TYPING": "digitando...",
     "RECORDING": "gravando...",
     "REACTED": "{sender} reagiu {emoji}",
-    "REACTED_TO_SNIPPET": "{sender} reagiu {emoji} a \"{snippet}\""
+    "REACTED_TO_SNIPPET": "{sender} reagiu {emoji} a \"{snippet}\"",
+    "BOT_HEADING": "Bot",
+    "BOT_LIST_EMPTY": "Nenhuma conversa no Bot no momento.",
+    "BOT_LIST_UNAVAILABLE": "Fila do Bot indisponível. Mostrando a última lista conhecida.",
+    "BOT_RETRY": "Tentar de novo",
+    "BOT_CLASSIFICATION_UNAVAILABLE": "Classificação do Bot indisponível — mostrando a fila completa.",
+    "ASSIGNEE_TYPE_TABS": {
+      "bot": "Bot"
+    }
   }
 }

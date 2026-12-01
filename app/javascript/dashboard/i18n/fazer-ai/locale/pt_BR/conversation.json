@@ -93,7 +93,8 @@
     },
     "CARD_CONTEXT_MENU": {
       "PIN": "Fixar",
-      "UNPIN": "Desafixar"
+      "UNPIN": "Desafixar",
+      "NO_AGENTS_IN_UNIT": "Nenhum agente disponível neste setor"
     },
     "HISTORY_SYNC": {
       "BUTTON": "Carregar mensagens mais antigas",
