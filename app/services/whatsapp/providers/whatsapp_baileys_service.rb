@@ -1268,7 +1268,7 @@ class Whatsapp::Providers::WhatsappBaileysService < Whatsapp::Providers::BaseSer
   end
 
   # Errors that do NOT mean the connection is down, so they must not mark it 'close'.
-  # BaileysConnectionCheckSchedulerJob only enqueues channels whose connection is 'open',
+  # BaileysConnectionCheckSchedulerJob only enqueues channels whose connection is 'open' or 'reconnecting',
   # so marking it drops the channel out of the health-check cycle entirely, and only a
   # webhook or a human puts it back.
   #

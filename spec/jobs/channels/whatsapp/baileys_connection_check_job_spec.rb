@@ -15,6 +15,93 @@ RSpec.describe Channels::Whatsapp::BaileysConnectionCheckJob do
   end
 
   context 'when called' do
+    context 'when reconciling the stored connection' do
+      let(:healthy) { { present: true, connected: true, send_state: 'ok' } }
+      let(:stale_connection) do
+        { 'connection' => 'reconnecting', 'epoch' => 87, 'reconcile_observed_at' => 11.minutes.ago.iso8601,
+          'error' => 'old error', 'send_stall' => { 'action' => 'old' } }
+      end
+
+      before do
+        channel_whatsapp.update!(provider_connection: stale_connection)
+        allow(provider_service).to receive(:fetch_send_health).and_return(healthy)
+      end
+
+      it 'opens a stale connection, preserves its epoch and broadcasts' do
+        inbox = create(:inbox, channel: channel_whatsapp, account: channel_whatsapp.account)
+        dispatcher = Rails.configuration.dispatcher.sync_dispatcher
+        expect(dispatcher).to receive(:dispatch).with(
+          Events::Types::INBOX_PROVIDER_CONNECTION_UPDATED, anything,
+          inbox: inbox, provider_connection: hash_including('connection' => 'open', 'epoch' => 87)
+        )
+
+        described_class.perform_now(channel_whatsapp)
+
+        expect(channel_whatsapp.reload.provider_connection).to include(
+          'connection' => 'open', 'epoch' => 87, 'qr_data_url' => nil, 'error' => nil, 'send_stall' => nil
+        )
+        expect(channel_whatsapp).not_to have_received(:setup_channel_provider)
+      end
+
+      it 'leaves a connecting channel with a QR untouched' do
+        connection = stale_connection.merge('connection' => 'connecting', 'qr_data_url' => 'data:image/png;base64,example')
+        channel_whatsapp.update!(provider_connection: connection)
+        described_class.perform_now(channel_whatsapp)
+        expect(channel_whatsapp.reload.provider_connection).to eq(connection)
+      end
+
+      it 'leaves a reconnecting channel with a QR untouched' do
+        connection = stale_connection.merge('qr_data_url' => 'data:image/png;base64,example')
+        channel_whatsapp.update!(provider_connection: connection)
+        described_class.perform_now(channel_whatsapp)
+        expect(channel_whatsapp.reload.provider_connection).to eq(connection)
+      end
+
+      it 'leaves a disconnected provider untouched' do
+        allow(provider_service).to receive(:fetch_send_health).and_return({ present: true, connected: false })
+        described_class.perform_now(channel_whatsapp)
+        expect(channel_whatsapp.reload.provider_connection).to eq(stale_connection)
+        expect(channel_whatsapp).not_to have_received(:setup_channel_provider)
+      end
+
+      it 'POSTs setup for a reconnecting channel only when the provider reports it absent' do
+        allow(provider_service).to receive(:fetch_send_health).and_return({ present: false, connected: false })
+        described_class.perform_now(channel_whatsapp)
+        expect(channel_whatsapp).to have_received(:setup_channel_provider)
+        expect(channel_whatsapp.reload.provider_connection).to eq(stale_connection)
+      end
+
+      it 'leaves unknown health untouched' do
+        allow(provider_service).to receive(:fetch_send_health).and_return(nil)
+        described_class.perform_now(channel_whatsapp)
+        expect(channel_whatsapp.reload.provider_connection).to eq(stale_connection)
+      end
+
+      it 'waits at least ten minutes from the first healthy observation' do
+        channel_whatsapp.update!(provider_connection: stale_connection.except('reconcile_observed_at'))
+        described_class.perform_now(channel_whatsapp)
+        expect(channel_whatsapp.reload.provider_connection).to include('connection' => 'reconnecting')
+        travel 9.minutes do
+          described_class.perform_now(channel_whatsapp)
+          expect(channel_whatsapp.reload.provider_connection).to include('connection' => 'reconnecting')
+        end
+        travel 11.minutes do
+          described_class.perform_now(channel_whatsapp)
+          expect(channel_whatsapp.reload.provider_connection).to include('connection' => 'open', 'epoch' => 87)
+        end
+      end
+
+      it 'leaves an open healthy channel quiet' do
+        connection = { 'connection' => 'open', 'epoch' => 87 }
+        channel_whatsapp.update!(provider_connection: connection)
+        allow(Rails.logger).to receive(:info)
+        expect(channel_whatsapp).not_to receive(:update_provider_connection!)
+        described_class.perform_now(channel_whatsapp)
+        expect(channel_whatsapp.reload.provider_connection).to eq(connection)
+        expect(Rails.logger).not_to have_received(:info).with(/reconciled stale connection/)
+      end
+    end
+
     # POST /connections reuses a live socket but force-acquires a new lease epoch and
     # flaps presence: it must run only when the provider does not know the phone.
     it 'does not POST setup when the provider knows the phone and the socket is connected' do

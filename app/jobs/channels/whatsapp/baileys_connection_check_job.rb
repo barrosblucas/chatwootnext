@@ -4,6 +4,7 @@ class Channels::Whatsapp::BaileysConnectionCheckJob < ApplicationJob
   def perform(whatsapp_channel)
     health = fetch_connection_health(whatsapp_channel)
     setup_channel_provider_unless_present(whatsapp_channel, health)
+    reconcile_connection(whatsapp_channel, health)
     check_send_health(whatsapp_channel, health)
     refresh_reachout_time_lock(whatsapp_channel)
     refresh_new_chat_cap(whatsapp_channel)
@@ -31,6 +32,27 @@ class Channels::Whatsapp::BaileysConnectionCheckJob < ApplicationJob
     return if health[:present]
 
     whatsapp_channel.setup_channel_provider
+  end
+
+  # Connection webhooks replace the hash, removing this marker; unrelated cap/lock
+  # refreshes can change updated_at, so it cannot measure the connection's age.
+  def reconcile_connection(whatsapp_channel, health)
+    return unless health&.dig(:present) == true && health[:connected] == true
+
+    whatsapp_channel.with_lock do
+      connection = whatsapp_channel.provider_connection.to_h
+      next unless connection['connection'] == 'reconnecting' && connection['qr_data_url'].blank?
+
+      observed_at = Time.zone.parse(connection['reconcile_observed_at'].to_s)
+      if observed_at.nil?
+        whatsapp_channel.update_provider_connection!(connection.merge('reconcile_observed_at' => Time.current.iso8601))
+      elsif observed_at < 10.minutes.ago
+        whatsapp_channel.update_provider_connection!(
+          connection.except('reconcile_observed_at').merge('connection' => 'open', 'qr_data_url' => nil, 'error' => nil, 'send_stall' => nil)
+        )
+        Rails.logger.info("[WHATSAPP][BAILEYS] reconciled stale connection for ##{whatsapp_channel.id}")
+      end
+    end
   end
 
   # A setup POST does NOT prove this connection can send: for an
