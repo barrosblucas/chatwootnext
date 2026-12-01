@@ -37,18 +37,17 @@ class Channels::Whatsapp::BaileysConnectionCheckJob < ApplicationJob
   # Connection webhooks replace the hash, removing this marker; unrelated cap/lock
   # refreshes can change updated_at, so it cannot measure the connection's age.
   def reconcile_connection(whatsapp_channel, health)
-    return unless health&.dig(:present) == true && health[:connected] == true
+    return unless health&.slice(:present, :connected) == { present: true, connected: true }
 
     whatsapp_channel.with_lock do
       connection = whatsapp_channel.provider_connection.to_h
       next unless connection['connection'] == 'reconnecting' && connection['qr_data_url'].blank?
 
       observed_at = Time.zone.parse(connection['reconcile_observed_at'].to_s)
-      if observed_at.nil?
-        whatsapp_channel.update_provider_connection!(connection.merge('reconcile_observed_at' => Time.current.iso8601))
-      elsif observed_at < 10.minutes.ago
-        open_reconciled_connection(whatsapp_channel, connection)
-      end
+      next open_reconciled_connection(whatsapp_channel, connection) if observed_at && observed_at < 10.minutes.ago
+      next if observed_at
+
+      whatsapp_channel.update_provider_connection!(connection.merge('reconcile_observed_at' => Time.current.iso8601))
     end
   end
 
