@@ -28,7 +28,7 @@ RSpec.describe Channels::Whatsapp::BaileysConnectionCheckJob do
       end
 
       it 'opens a stale connection, preserves its epoch and broadcasts' do
-        inbox = create(:inbox, channel: channel_whatsapp, account: channel_whatsapp.account)
+        inbox = channel_whatsapp.inbox
         dispatcher = Rails.configuration.dispatcher.sync_dispatcher
         expect(dispatcher).to receive(:dispatch).with(
           Events::Types::INBOX_PROVIDER_CONNECTION_UPDATED, anything,

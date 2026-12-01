@@ -47,12 +47,16 @@ class Channels::Whatsapp::BaileysConnectionCheckJob < ApplicationJob
       if observed_at.nil?
         whatsapp_channel.update_provider_connection!(connection.merge('reconcile_observed_at' => Time.current.iso8601))
       elsif observed_at < 10.minutes.ago
-        whatsapp_channel.update_provider_connection!(
-          connection.except('reconcile_observed_at').merge('connection' => 'open', 'qr_data_url' => nil, 'error' => nil, 'send_stall' => nil)
-        )
-        Rails.logger.info("[WHATSAPP][BAILEYS] reconciled stale connection for ##{whatsapp_channel.id}")
+        open_reconciled_connection(whatsapp_channel, connection)
       end
     end
+  end
+
+  def open_reconciled_connection(whatsapp_channel, connection)
+    whatsapp_channel.update_provider_connection!(
+      connection.except('reconcile_observed_at').merge('connection' => 'open', 'qr_data_url' => nil, 'error' => nil, 'send_stall' => nil)
+    )
+    Rails.logger.info("[WHATSAPP][BAILEYS] reconciled stale connection for ##{whatsapp_channel.id}")
   end
 
   # A setup POST does NOT prove this connection can send: for an
