@@ -9,6 +9,11 @@
     },
     "CHANGE_TEAM": "Time da conversa alterado"
   },
+  "CHAT_LIST": {
+    "ASSIGNEE_TYPE_TABS": {
+      "unassigned": "Aguardando"
+    }
+  },
   "INBOX_MGMT": {
     "ADD": {
       "WHATSAPP": {

@@ -93,7 +93,8 @@
     },
     "CARD_CONTEXT_MENU": {
       "PIN": "Pin",
-      "UNPIN": "Unpin"
+      "UNPIN": "Unpin",
+      "NO_AGENTS_IN_UNIT": "No agents available in this department"
     },
     "HISTORY_SYNC": {
       "BUTTON": "Load older messages",

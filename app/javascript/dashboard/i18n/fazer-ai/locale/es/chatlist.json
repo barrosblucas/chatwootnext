@@ -3,6 +3,14 @@
     "TYPING": "escribiendo...",
     "RECORDING": "grabando...",
     "REACTED": "{sender} reaccionó {emoji}",
-    "REACTED_TO_SNIPPET": "{sender} reaccionó {emoji} a \"{snippet}\""
+    "REACTED_TO_SNIPPET": "{sender} reaccionó {emoji} a \"{snippet}\"",
+    "BOT_HEADING": "Bot",
+    "BOT_LIST_EMPTY": "No hay conversaciones en el Bot en este momento.",
+    "BOT_LIST_UNAVAILABLE": "Cola del Bot no disponible. Mostrando la última lista conocida.",
+    "BOT_RETRY": "Intentar de nuevo",
+    "BOT_CLASSIFICATION_UNAVAILABLE": "Clasificación del Bot no disponible — mostrando la cola completa.",
+    "ASSIGNEE_TYPE_TABS": {
+      "bot": "Bot"
+    }
   }
 }

@@ -93,7 +93,8 @@
     },
     "CARD_CONTEXT_MENU": {
       "PIN": "Fijar",
-      "UNPIN": "Dejar de fijar"
+      "UNPIN": "Dejar de fijar",
+      "NO_AGENTS_IN_UNIT": "No hay agentes disponibles en este departamento"
     },
     "HISTORY_SYNC": {
       "BUTTON": "Cargar mensajes más antiguos",
