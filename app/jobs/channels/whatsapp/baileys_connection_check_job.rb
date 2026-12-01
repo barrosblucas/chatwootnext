@@ -41,7 +41,7 @@ class Channels::Whatsapp::BaileysConnectionCheckJob < ApplicationJob
 
     whatsapp_channel.with_lock do
       connection = whatsapp_channel.provider_connection.to_h
-      next unless connection['connection'] == 'reconnecting' && connection['qr_data_url'].blank?
+      next unless reconcile_candidate?(connection)
 
       observed_at = Time.zone.parse(connection['reconcile_observed_at'].to_s)
       next open_reconciled_connection(whatsapp_channel, connection) if observed_at && observed_at < 10.minutes.ago
@@ -49,6 +49,10 @@ class Channels::Whatsapp::BaileysConnectionCheckJob < ApplicationJob
 
       whatsapp_channel.update_provider_connection!(connection.merge('reconcile_observed_at' => Time.current.iso8601))
     end
+  end
+
+  def reconcile_candidate?(connection)
+    connection['connection'] == 'reconnecting' && connection['qr_data_url'].blank?
   end
 
   def open_reconciled_connection(whatsapp_channel, connection)
