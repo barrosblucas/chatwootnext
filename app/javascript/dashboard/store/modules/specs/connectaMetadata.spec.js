@@ -251,6 +251,8 @@ describe('connectaMetadata store', () => {
     const first = actions.refreshIfMissingProtocol(context, 7);
     const second = actions.refreshIfMissingProtocol(context, 7);
 
+    expect(second).toBe(first);
+    await Promise.resolve();
     expect(ConnectaAPI.conversationMetadata).toHaveBeenCalledTimes(2);
 
     resolveRefresh({

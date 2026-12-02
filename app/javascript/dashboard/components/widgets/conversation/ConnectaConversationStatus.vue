@@ -75,8 +75,7 @@ let inFlightRequestSeq = 0;
 let queuedScopeRefresh = false;
 let lastFetchedAssigneeKey;
 
-const isCurrentConversation = id =>
-  String(props.conversationId) === String(id);
+const isCurrentConversation = id => String(props.conversationId) === String(id);
 
 const hasAssigneeChanged = data => {
   if (assigneeKey.value !== lastFetchedAssigneeKey) return true;
@@ -139,8 +138,7 @@ const fetchBotOptout = async id => {
 watch(
   [() => props.conversationId, assigneeKey],
   ([id, nextAssignee], [prevId]) => {
-    const idChanged =
-      prevId === undefined || String(id) !== String(prevId);
+    const idChanged = prevId === undefined || String(id) !== String(prevId);
     if (idChanged) {
       scope.value = null;
       botDisabled.value = false;

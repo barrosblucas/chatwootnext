@@ -22,6 +22,7 @@
 - `app/javascript/dashboard/components/widgets/conversation/specs/ConnectaConversationStatus.spec.js`: specs do banner para atualização com protocolo ausente, filtro por conversa aberta, troca de responsável e descarte de resposta obsoleta.
 - `app/javascript/dashboard/store/modules/specs/connectaMetadata.spec.js`: specs de `refreshIfMissingProtocol` (skip com protocolo em cache, coalescência concorrente e `pending_activation`).
 - `app/javascript/dashboard/helper/specs/actionCable.spec.js`: specs de `conversation.updated` com flag habilitada e desabilitada. (Execução local não realizada; pendente de CI.)
+- `app/javascript/dashboard/components/widgets/conversation/ConnectaConversationStatus.vue` e `app/javascript/dashboard/store/modules/specs/connectaMetadata.spec.js`: corrigidas 2 quebras de linha Prettier (`lint-frontend` no run `46898902579`) e ajustado o spec de coalescência em `refreshIfMissingProtocol` para aguardar o microtask de `await dispatch('invalidate', id)` (em `connectaMetadata.js:129`) antes de verificar a chamada única de `ConnectaAPI.conversationMetadata`, validando também `expect(second).toBe(first)`.
 
 ## Docs
 - `.context/gotchas.md`: registrado que o payload de `conversation.updated` não carrega `case_protocol`, sendo buscado separadamente.
