@@ -1,5 +1,6 @@
 import { describe, it, beforeEach, afterEach, expect, vi } from 'vitest';
 import ActionCableConnector from '../actionCable';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { emitter } from 'shared/helpers/mitt';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
@@ -636,6 +637,59 @@ describe('ActionCableConnector - Copilot Tests', () => {
 
       expect(store.$store.commit).not.toHaveBeenCalled();
       expect(emitter.emit).not.toHaveBeenCalledWith('fetch_conversation_stats');
+    });
+  });
+
+  describe('connecta conversation.updated handler', () => {
+    afterEach(() => {
+      global.chatwootConfig = {
+        websocketURL: 'wss://test.chatwoot.com',
+      };
+    });
+
+    it('dispatches protocol refresh and emits event when connectaHumanNumberEnabled is true', () => {
+      global.chatwootConfig = {
+        websocketURL: 'wss://test.chatwoot.com',
+        connectaHumanNumberEnabled: 'true',
+      };
+      const payload = { account_id: 1, id: 7 };
+
+      actionCable.onReceived({
+        event: 'conversation.updated',
+        data: payload,
+      });
+
+      expect(mockDispatch).toHaveBeenCalledWith('updateConversation', payload);
+      expect(mockDispatch).toHaveBeenCalledWith(
+        'connectaMetadata/refreshIfMissingProtocol',
+        7
+      );
+      expect(emitter.emit).toHaveBeenCalledWith(
+        BUS_EVENTS.CONVERSATION_UPDATED,
+        payload
+      );
+    });
+
+    it('skips connecta metadata refresh when connectaHumanNumberEnabled is false', () => {
+      global.chatwootConfig = {
+        websocketURL: 'wss://test.chatwoot.com',
+        connectaHumanNumberEnabled: 'false',
+      };
+      const payload = { account_id: 1, id: 7 };
+
+      actionCable.onReceived({
+        event: 'conversation.updated',
+        data: payload,
+      });
+
+      expect(mockDispatch).not.toHaveBeenCalledWith(
+        'connectaMetadata/refreshIfMissingProtocol',
+        7
+      );
+      expect(emitter.emit).toHaveBeenCalledWith(
+        BUS_EVENTS.CONVERSATION_UPDATED,
+        payload
+      );
     });
   });
 });

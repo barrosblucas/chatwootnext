@@ -207,4 +207,90 @@ describe('connectaMetadata store', () => {
     expect(getters.getMetadata(state)(7)).toBeNull();
     expect(getters.getMetadata(state)(8)).toEqual(metadata(8));
   });
+
+  it('não busca em refreshIfMissingProtocol quando o protocolo já está em cache', async () => {
+    await actions.setScope(context, { accountId: 1, userId: 10 });
+    ConnectaAPI.conversationMetadata.mockResolvedValue({
+      data: {
+        conversations: {
+          7: { ...metadata(7), state: 'active' },
+        },
+      },
+    });
+    await actions.fetch(context, [7]);
+
+    await actions.refreshIfMissingProtocol(context, 7);
+
+    expect(ConnectaAPI.conversationMetadata).toHaveBeenCalledTimes(1);
+  });
+
+  it('coalesce chamadas concorrentes em refreshIfMissingProtocol quando falta protocolo', async () => {
+    await actions.setScope(context, { accountId: 1, userId: 10 });
+    let resolveRefresh;
+    ConnectaAPI.conversationMetadata
+      .mockResolvedValueOnce({
+        data: {
+          conversations: {
+            7: {
+              case_protocol: null,
+              state: 'reception',
+              org_unit_name: 'Recepção',
+              root_unit_name: 'Raiz',
+            },
+          },
+        },
+      })
+      .mockReturnValueOnce(
+        new Promise(resolve => {
+          resolveRefresh = resolve;
+        })
+      );
+
+    await actions.fetch(context, [7]);
+
+    const first = actions.refreshIfMissingProtocol(context, 7);
+    const second = actions.refreshIfMissingProtocol(context, 7);
+
+    expect(ConnectaAPI.conversationMetadata).toHaveBeenCalledTimes(2);
+
+    resolveRefresh({
+      data: {
+        conversations: {
+          7: { ...metadata(7), state: 'active' },
+        },
+      },
+    });
+    await Promise.all([first, second]);
+
+    expect(getters.getMetadata(state)(7).case_protocol).toBe('PROT-7');
+
+    await actions.refreshIfMissingProtocol(context, 7);
+    expect(ConnectaAPI.conversationMetadata).toHaveBeenCalledTimes(2);
+  });
+
+  it('atualiza em refreshIfMissingProtocol durante pending_activation mesmo com protocolo', async () => {
+    await actions.setScope(context, { accountId: 1, userId: 10 });
+    ConnectaAPI.conversationMetadata
+      .mockResolvedValueOnce({
+        data: {
+          conversations: {
+            7: { ...metadata(7), state: 'pending_activation' },
+          },
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          conversations: {
+            7: { ...metadata(7), state: 'active' },
+          },
+        },
+      });
+
+    await actions.fetch(context, [7]);
+    await actions.refreshIfMissingProtocol(context, 7);
+    await actions.refreshIfMissingProtocol(context, 7);
+
+    expect(ConnectaAPI.conversationMetadata).toHaveBeenCalledTimes(2);
+    expect(getters.getMetadata(state)(7).state).toBe('active');
+  });
 });

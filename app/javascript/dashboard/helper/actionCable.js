@@ -267,6 +267,15 @@ class ActionCableConnector extends BaseActionCableConnector {
 
   onConversationUpdated = data => {
     this.app.$store.dispatch('updateConversation', data);
+    if (data?.id) {
+      if (window.chatwootConfig?.connectaHumanNumberEnabled === 'true') {
+        this.app.$store.dispatch(
+          'connectaMetadata/refreshIfMissingProtocol',
+          data.id
+        );
+      }
+      emitter.emit(BUS_EVENTS.CONVERSATION_UPDATED, data);
+    }
     this.fetchConversationStats();
   };
 

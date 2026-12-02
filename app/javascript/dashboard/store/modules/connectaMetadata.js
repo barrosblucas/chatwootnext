@@ -2,6 +2,8 @@ import ConnectaAPI from 'dashboard/api/connecta';
 
 export const MAX_BATCH_SIZE = 50;
 export const CACHE_TTL_MS = 5 * 60 * 1000;
+const PRE_ACTIVE_STATES = ['reception', 'pending_activation'];
+const inFlightRefreshes = new WeakMap();
 
 const normalizeId = id => {
   const normalized = Number(id);
@@ -21,6 +23,24 @@ const currentKey = ($state, id) => {
 const isFresh = entry =>
   Boolean(entry && Date.now() - entry.fetchedAt < CACHE_TTL_MS);
 
+const getFreshMetadata = ($state, id) => {
+  const key = currentKey($state, id);
+  const entry = key ? $state.records[key] : null;
+  return isFresh(entry) ? entry.data : null;
+};
+
+const needsProtocolRefresh = metadata =>
+  !metadata?.case_protocol || PRE_ACTIVE_STATES.includes(metadata.state);
+
+const getInFlightMap = $state => {
+  let map = inFlightRefreshes.get($state);
+  if (!map) {
+    map = new Map();
+    inFlightRefreshes.set($state, map);
+  }
+  return map;
+};
+
 const sameScope = (left, right) =>
   left.accountId === right.accountId &&
   left.userId === right.userId &&
@@ -33,11 +53,7 @@ const state = {
 };
 
 export const getters = {
-  getMetadata: $state => id => {
-    const key = currentKey($state, id);
-    const entry = key ? $state.records[key] : null;
-    return isFresh(entry) ? entry.data : null;
-  },
+  getMetadata: $state => id => getFreshMetadata($state, id),
   isChecked: $state => id => {
     const key = currentKey($state, id);
     return isFresh(key ? $state.checked[key] : null);
@@ -112,6 +128,25 @@ export const actions = {
   refresh: async ({ dispatch }, id) => {
     await dispatch('invalidate', id);
     await dispatch('fetch', [id]);
+  },
+
+  // Atualiza ao vivo só enquanto falta protocolo (ou em pré-ativação),
+  // coalescendo chamadas concorrentes para o mesmo id no escopo atual.
+  refreshIfMissingProtocol: ({ dispatch, state: $state }, id) => {
+    const key = currentKey($state, id);
+    if (!key) return Promise.resolve();
+    if (!needsProtocolRefresh(getFreshMetadata($state, id))) {
+      return Promise.resolve();
+    }
+
+    const inFlight = getInFlightMap($state);
+    if (inFlight.has(key)) return inFlight.get(key);
+
+    const request = dispatch('refresh', id).finally(() => {
+      if (inFlight.get(key) === request) inFlight.delete(key);
+    });
+    inFlight.set(key, request);
+    return request;
   },
 };
 
