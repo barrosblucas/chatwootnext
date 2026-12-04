@@ -84,11 +84,9 @@ class Connecta::Scope::ProtocolOpenedAt
     end
 
     def resolve(pairs)
-      pairs = pairs.reject { |entry| entry[:account_id].nil? || entry[:protocol].blank? }
       return {} if pairs.empty?
 
-      earliest = earliest_by_account_protocol(pairs.map { |entry| entry[:account_id] }.uniq,
-                                              pairs.map { |entry| entry[:protocol] }.uniq)
+      earliest = earliest_by_account_protocol(pairs.pluck(:account_id).uniq, pairs.pluck(:protocol).uniq)
       pairs.each_with_object({}) do |entry, result|
         opened_at = earliest[[entry[:account_id], entry[:protocol]]]
         result[entry[:conversation_id]] = opened_at if opened_at

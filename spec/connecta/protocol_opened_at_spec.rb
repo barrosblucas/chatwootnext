@@ -10,7 +10,6 @@ require_relative 'support/g0_product_tables'
 Connecta::G0ProductTables.install!
 Connecta::Scope::Installer.install!
 
-# rubocop:disable RSpec/MultipleMemoizedHelpers, RSpec/LetSetup
 RSpec.describe 'Connecta · abertura original do protocolo', type: :request do
   let!(:account) { create(:account) }
   let!(:inbox) { create(:inbox, account: account) }
@@ -166,4 +165,3 @@ RSpec.describe 'Connecta · abertura original do protocolo', type: :request do
     expect(priority).to eq([late_created.id, early_created.id])
   end
 end
-# rubocop:enable RSpec/MultipleMemoizedHelpers, RSpec/LetSetup

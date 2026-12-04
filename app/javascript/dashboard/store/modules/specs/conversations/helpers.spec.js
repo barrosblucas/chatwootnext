@@ -211,19 +211,21 @@ describe('#sortComparator with protocol_opened_at', () => {
   it('sorts by protocol_opened_at on created_at_asc', () => {
     const olderCreated = { id: 1, created_at: 100, protocol_opened_at: 300 };
     const newerCreated = { id: 2, created_at: 200 };
-    expect(sortComparator(olderCreated, newerCreated, 'created_at_asc')).toBe(
-      1
-    );
-    expect(sortComparator(newerCreated, olderCreated, 'created_at_asc')).toBe(
-      -1
-    );
+    expect(
+      sortComparator(olderCreated, newerCreated, 'created_at_asc')
+    ).toBeGreaterThan(0);
+    expect(
+      sortComparator(newerCreated, olderCreated, 'created_at_asc')
+    ).toBeLessThan(0);
   });
 
   it('falls back to created_at on created_at_desc when neither has a protocol', () => {
     const older = { id: 1, created_at: 100 };
     const newer = { id: 2, created_at: 200 };
-    expect(sortComparator(older, newer, 'created_at_desc')).toBe(1);
-    expect(sortComparator(newer, older, 'created_at_desc')).toBe(-1);
+    expect(sortComparator(older, newer, 'created_at_desc')).toBeGreaterThan(
+      0
+    );
+    expect(sortComparator(newer, older, 'created_at_desc')).toBeLessThan(0);
   });
 
   it('breaks equal-priority ties by protocol_opened_at', () => {
@@ -260,9 +262,9 @@ describe('#sortComparator with protocol_opened_at', () => {
     const newerCreated = { id: 2, created_at: 200 };
     expect(
       sortComparator(olderCreated, newerCreated, 'waiting_since_asc')
-    ).toBe(1);
+    ).toBeGreaterThan(0);
     expect(
       sortComparator(newerCreated, olderCreated, 'waiting_since_asc')
-    ).toBe(-1);
+    ).toBeLessThan(0);
   });
 });

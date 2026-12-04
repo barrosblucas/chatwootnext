@@ -176,10 +176,10 @@ describe('ReconnectService', () => {
         status: 'open',
       };
       await reconnectService.fetchConversations();
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        'updateChatListFilters',
-        { page: 1, updatedWithin: null }
-      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith('updateChatListFilters', {
+        page: 1,
+        updatedWithin: null,
+      });
       expect(storeMock.dispatch).toHaveBeenCalledWith('fetchAllConversations');
       expect(storeMock.dispatch).not.toHaveBeenCalledWith(
         'fetchBotConversations',
@@ -204,10 +204,10 @@ describe('ReconnectService', () => {
         updatedWithin: 999,
       };
       await reconnectService.fetchConversations();
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        'updateChatListFilters',
-        { page: 1, updatedWithin: null }
-      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith('updateChatListFilters', {
+        page: 1,
+        updatedWithin: null,
+      });
       const botCall = storeMock.dispatch.mock.calls.find(
         call => call[0] === 'fetchBotConversations'
       );
@@ -231,10 +231,10 @@ describe('ReconnectService', () => {
         updatedWithin: 999,
       };
       await reconnectService.fetchConversations();
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        'updateChatListFilters',
-        { page: 1, updatedWithin: null }
-      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith('updateChatListFilters', {
+        page: 1,
+        updatedWithin: null,
+      });
       const botCall = storeMock.dispatch.mock.calls.find(
         call => call[0] === 'fetchBotConversations'
       );

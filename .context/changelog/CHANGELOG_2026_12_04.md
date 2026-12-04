@@ -27,3 +27,11 @@
 
 ## Docs
 - `.context/changelog/CHANGELOG_2026_12_04.md`: este registro (base SHA + intenção da feature).
+
+## Fixed (CI run 47370444849 — lint/spec follow-up)
+- `protocol_opened_at.rb`: `resolve` simplificado (`pluck(:account_id/:protocol).uniq`, sem `reject` redundante — callers já filtram; elimina `Metrics/CyclomaticComplexity` 8/7 e `Rails/Pluck`).
+- `protocol_opened_at_spec.rb`: removidos `# rubocop:disable/enable RSpec/MultipleMemoizedHelpers, RSpec/LetSetup`.
+- `ReconnectService.spec.js`: formatação Prettier (3 expects `updateChatListFilters` multilinha, 80 cols).
+- `connectaMembership.spec.js`: fechamento `});` de `#SET_BOT_CONVERSATIONS` + objetos 3-chaves multilinha.
+- `actions.js` + `connectaTabs.spec.js`: `merge: true` só com `updatedWithin` truthy (spread condicional); specs normais sem `merge`, preservando `botTab.spec.js`.
+- `helpers.spec.js`: `sortComparator` com `toBeGreaterThan(0)`/`toBeLessThan(0)` (deltas numéricos, não `1`/`-1`).

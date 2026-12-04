@@ -71,7 +71,7 @@ describe('conversations actions Connecta tabs', () => {
       );
       expect(commit).toHaveBeenCalledWith(
         types.SET_CONNECTA_TAB_CONVERSATIONS,
-        { tab: 'aguardando', ids: [11, 12], page: 1, merge: false }
+        { tab: 'aguardando', ids: [11, 12], page: 1 }
       );
       expect(dispatch).not.toHaveBeenCalledWith(
         'conversationStats/set',
@@ -172,7 +172,6 @@ describe('conversations actions Connecta tabs', () => {
       expect(commit).toHaveBeenCalledWith(types.SET_BOT_CONVERSATIONS, {
         ids: [5],
         page: 1,
-        merge: false,
       });
       expect(commit).toHaveBeenCalledWith(types.SET_BOT_LIST_STATUS, 'ready');
     });
@@ -190,7 +189,6 @@ describe('conversations actions Connecta tabs', () => {
       expect(commit).toHaveBeenCalledWith(types.SET_BOT_CONVERSATIONS, {
         ids: [],
         page: 1,
-        merge: false,
       });
       expect(commit).toHaveBeenCalledWith(types.SET_BOT_LIST_STATUS, 'empty');
     });

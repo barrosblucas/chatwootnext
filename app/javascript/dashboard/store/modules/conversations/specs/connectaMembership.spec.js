@@ -75,7 +75,11 @@ describe('Connecta tab membership', () => {
 
     it('preserves existing ids when merge is true even with empty payload', () => {
       const state = {
-        connectaTabConversationIds: { minhas: [11, 12], aguardando: [], todos: [] },
+        connectaTabConversationIds: {
+          minhas: [11, 12],
+          aguardando: [],
+          todos: [],
+        },
       };
       mutations[types.SET_CONNECTA_TAB_CONVERSATIONS](state, {
         tab: 'minhas',
@@ -88,7 +92,11 @@ describe('Connecta tab membership', () => {
 
     it('merges instead of replacing when merge is true on page null', () => {
       const state = {
-        connectaTabConversationIds: { minhas: [], aguardando: [11], todos: [] },
+        connectaTabConversationIds: {
+          minhas: [],
+          aguardando: [11],
+          todos: [],
+        },
       };
       mutations[types.SET_CONNECTA_TAB_CONVERSATIONS](state, {
         tab: 'aguardando',
@@ -126,6 +134,7 @@ describe('Connecta tab membership', () => {
       mutations[types.SET_BOT_CONVERSATIONS](state, { ids: [7], page: 1 });
       expect(state.botConversationIds).toEqual([7]);
     });
+  });
 
   describe('#getConnectaTabChats', () => {
     it('lists exactly the tab membership narrowed by the page filters', () => {
