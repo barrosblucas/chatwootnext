@@ -170,12 +170,18 @@ const sortDescending = (valueA, valueB) => valueB - valueA;
 const getSortOrderFunction = sortOrder =>
   sortOrder === 'asc' ? sortAscending : sortDescending;
 
+export const effectiveCreatedAt = conversation =>
+  conversation.protocol_opened_at || conversation.created_at;
+
 const sortConfig = {
   sortOnLastActivityAt: (a, b, sortDirection) =>
     getSortOrderFunction(sortDirection)(a.last_activity_at, b.last_activity_at),
 
   sortOnCreatedAt: (a, b, sortDirection) =>
-    getSortOrderFunction(sortDirection)(a.created_at, b.created_at),
+    getSortOrderFunction(sortDirection)(
+      effectiveCreatedAt(a),
+      effectiveCreatedAt(b)
+    ),
 
   sortOnPriority: (a, b, sortDirection) => {
     const DEFAULT_FOR_NULL = sortDirection === 'asc' ? 5 : 0;
@@ -191,14 +197,14 @@ const sortConfig = {
     const p1 = CONVERSATION_PRIORITY_ORDER[a.priority] || DEFAULT_FOR_NULL;
     const p2 = CONVERSATION_PRIORITY_ORDER[b.priority] || DEFAULT_FOR_NULL;
     if (p1 !== p2) return p2 - p1;
-    return a.created_at - b.created_at;
+    return effectiveCreatedAt(a) - effectiveCreatedAt(b);
   },
 
   sortOnWaitingSince: (a, b, sortDirection) => {
     const sortFunc = getSortOrderFunction(sortDirection);
     if (!a.waiting_since || !b.waiting_since) {
       if (!a.waiting_since && !b.waiting_since) {
-        return sortFunc(a.created_at, b.created_at);
+        return sortFunc(effectiveCreatedAt(a), effectiveCreatedAt(b));
       }
       return sortFunc(a.waiting_since ? 0 : 1, b.waiting_since ? 0 : 1);
     }

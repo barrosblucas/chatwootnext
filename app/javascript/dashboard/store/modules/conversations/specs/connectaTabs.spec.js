@@ -71,7 +71,7 @@ describe('conversations actions Connecta tabs', () => {
       );
       expect(commit).toHaveBeenCalledWith(
         types.SET_CONNECTA_TAB_CONVERSATIONS,
-        { tab: 'aguardando', ids: [11, 12], page: 1 }
+        { tab: 'aguardando', ids: [11, 12], page: 1, merge: false }
       );
       expect(dispatch).not.toHaveBeenCalledWith(
         'conversationStats/set',
@@ -123,6 +123,29 @@ describe('conversations actions Connecta tabs', () => {
         expect.anything()
       );
     });
+
+    it('merges instead of replacing when updatedWithin is set', async () => {
+      ConversationApi.get.mockResolvedValue({
+        data: { data: { meta: { all_count: 4 }, payload: [] } },
+      });
+      const commit = vi.fn();
+      const dispatch = vi.fn();
+      await actions.fetchAllConversations({
+        commit,
+        state: {
+          conversationFilters: connectaFilters('aguardando', {
+            updatedWithin: 115,
+            page: null,
+          }),
+        },
+        dispatch,
+        rootGetters: { getCurrentAccountId: 1 },
+      });
+      expect(commit).toHaveBeenCalledWith(
+        types.SET_CONNECTA_TAB_CONVERSATIONS,
+        { tab: 'aguardando', ids: [], page: null, merge: true }
+      );
+    });
   });
 
   describe('fetchBotConversations', () => {
@@ -149,6 +172,7 @@ describe('conversations actions Connecta tabs', () => {
       expect(commit).toHaveBeenCalledWith(types.SET_BOT_CONVERSATIONS, {
         ids: [5],
         page: 1,
+        merge: false,
       });
       expect(commit).toHaveBeenCalledWith(types.SET_BOT_LIST_STATUS, 'ready');
     });
@@ -166,6 +190,7 @@ describe('conversations actions Connecta tabs', () => {
       expect(commit).toHaveBeenCalledWith(types.SET_BOT_CONVERSATIONS, {
         ids: [],
         page: 1,
+        merge: false,
       });
       expect(commit).toHaveBeenCalledWith(types.SET_BOT_LIST_STATUS, 'empty');
     });
@@ -187,6 +212,23 @@ describe('conversations actions Connecta tabs', () => {
         { tab: 'bot', accountId: 1 },
         { root: true }
       );
+    });
+
+    it('merges instead of replacing when updatedWithin is set', async () => {
+      ConversationApi.get.mockResolvedValue({
+        data: { data: { meta: { all_count: 2 }, payload: [] } },
+      });
+      const commit = vi.fn();
+      const dispatch = vi.fn();
+      await actions.fetchBotConversations(
+        { commit, dispatch, rootGetters: { getCurrentAccountId: 1 } },
+        connectaFilters('bot', { updatedWithin: 115, page: null })
+      );
+      expect(commit).toHaveBeenCalledWith(types.SET_BOT_CONVERSATIONS, {
+        ids: [],
+        page: null,
+        merge: true,
+      });
     });
   });
 

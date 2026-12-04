@@ -78,4 +78,17 @@ module Connecta::Scope::ConversationFinderHook
     @conversations = result[:relation]
     @bot_classification_unavailable = result[:unavailable]
   end
+
+  # Ordena created/priority pela abertura original do protocolo: COALESCE do
+  # menor activated_at do protocolo com conversations.created_at. Sem tabelas
+  # Connecta ou sem activated_at, cai no sort nativo (OSS/G0 intactos).
+  def apply_sort_order
+    if Connecta::Scope::ProtocolOpenedAt.scope_table_ready?
+      sort_by, sort_order = ConversationFinder::SORT_OPTIONS[params[:sort_by]] || ConversationFinder::SORT_OPTIONS['last_activity_at_desc']
+      if %w[sort_on_created_at sort_on_priority_created_at].include?(sort_by)
+        return @conversations = Connecta::Scope::ProtocolOpenedAt.apply_sort(@conversations, sort_by, sort_order)
+      end
+    end
+    super
+  end
 end

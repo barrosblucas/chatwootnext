@@ -11,6 +11,12 @@
     "BOT_CLASSIFICATION_UNAVAILABLE": "Clasificación del Bot no disponible — mostrando la cola completa.",
     "ASSIGNEE_TYPE_TABS": {
       "bot": "Bot"
+    },
+    "CHAT_TIME_STAMP": {
+      "PROTOCOL_OPENED": {
+        "LATEST": "Protocolo abierto",
+        "OLDEST": "Protocolo abierto el:"
+      }
     }
   }
 }

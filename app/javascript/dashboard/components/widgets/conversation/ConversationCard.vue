@@ -75,6 +75,16 @@ const hasSlaPolicyId = computed(
   () => props.chat?.applied_sla?.id && !props.currentContact?.blocked
 );
 
+const openedAtTimestamp = computed(
+  () =>
+    props.chat.protocol_opened_at ||
+    props.connecta?.protocol_opened_at ||
+    props.chat.created_at
+);
+const hasProtocolOpenedAt = computed(() =>
+  Boolean(props.chat.protocol_opened_at || props.connecta?.protocol_opened_at)
+);
+
 const showLabelsSection = computed(() => {
   return props.chat.labels?.length > 0 || hasSlaPolicyId.value;
 });
@@ -249,8 +259,9 @@ watch(
         <span class="ml-auto font-normal leading-4 text-xxs">
           <TimeAgo
             :last-activity-timestamp="chat.timestamp"
-            :created-at-timestamp="chat.created_at"
+            :created-at-timestamp="openedAtTimestamp"
             :conversation-id="chat.id"
+            :is-protocol-opened="hasProtocolOpenedAt"
           />
         </span>
         <UnreadBadge

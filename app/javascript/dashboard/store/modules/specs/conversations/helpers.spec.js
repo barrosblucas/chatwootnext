@@ -5,6 +5,8 @@ import {
   filterByTeam,
   filterByLabel,
   filterByUnattended,
+  effectiveCreatedAt,
+  sortComparator,
 } from '../../conversations/helpers';
 
 const conversationList = [
@@ -191,5 +193,76 @@ describe('#filterByUnattended', () => {
   });
   it('returns true if conversation type is unattended and has first reply', () => {
     expect(filterByUnattended(true, 'mentions', 123)).toEqual(true);
+  });
+});
+
+describe('#effectiveCreatedAt', () => {
+  it('returns protocol_opened_at when present', () => {
+    expect(
+      effectiveCreatedAt({ created_at: 100, protocol_opened_at: 300 })
+    ).toEqual(300);
+  });
+  it('falls back to created_at when absent', () => {
+    expect(effectiveCreatedAt({ created_at: 100 })).toEqual(100);
+  });
+});
+
+describe('#sortComparator with protocol_opened_at', () => {
+  it('sorts by protocol_opened_at on created_at_asc', () => {
+    const olderCreated = { id: 1, created_at: 100, protocol_opened_at: 300 };
+    const newerCreated = { id: 2, created_at: 200 };
+    expect(sortComparator(olderCreated, newerCreated, 'created_at_asc')).toBe(
+      1
+    );
+    expect(sortComparator(newerCreated, olderCreated, 'created_at_asc')).toBe(
+      -1
+    );
+  });
+
+  it('falls back to created_at on created_at_desc when neither has a protocol', () => {
+    const older = { id: 1, created_at: 100 };
+    const newer = { id: 2, created_at: 200 };
+    expect(sortComparator(older, newer, 'created_at_desc')).toBe(1);
+    expect(sortComparator(newer, older, 'created_at_desc')).toBe(-1);
+  });
+
+  it('breaks equal-priority ties by protocol_opened_at', () => {
+    const earlierProtocol = {
+      id: 1,
+      priority: 'high',
+      created_at: 100,
+      protocol_opened_at: 150,
+    };
+    const laterProtocol = {
+      id: 2,
+      priority: 'high',
+      created_at: 100,
+      protocol_opened_at: 250,
+    };
+    expect(
+      sortComparator(
+        earlierProtocol,
+        laterProtocol,
+        'priority_desc_created_at_asc'
+      )
+    ).toBeLessThan(0);
+    expect(
+      sortComparator(
+        laterProtocol,
+        earlierProtocol,
+        'priority_desc_created_at_asc'
+      )
+    ).toBeGreaterThan(0);
+  });
+
+  it('falls back to created_at for the waiting_since tie-breaker', () => {
+    const olderCreated = { id: 1, created_at: 100, protocol_opened_at: 300 };
+    const newerCreated = { id: 2, created_at: 200 };
+    expect(
+      sortComparator(olderCreated, newerCreated, 'waiting_since_asc')
+    ).toBe(1);
+    expect(
+      sortComparator(newerCreated, olderCreated, 'waiting_since_asc')
+    ).toBe(-1);
   });
 });

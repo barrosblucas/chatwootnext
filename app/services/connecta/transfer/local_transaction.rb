@@ -160,7 +160,9 @@ class Connecta::Transfer::LocalTransaction # rubocop:disable Metrics/ClassLength
 
       if record.state == 'committed_local'
         require_pending_destination!(destination)
-        destination.update!(state: 'active', case_version: case_version)
+        attrs = { state: 'active', case_version: case_version }
+        attrs[:activated_at] = Time.current if destination.has_attribute?(:activated_at)
+        destination.update!(attrs)
         record.update!(state: 'committed')
         true
       else

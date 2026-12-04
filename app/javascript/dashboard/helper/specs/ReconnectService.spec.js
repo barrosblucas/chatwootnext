@@ -168,6 +168,85 @@ describe('ReconnectService', () => {
         storeMock.getters.getChatListFilters
       );
     });
+
+    it('should refetch full page 1 without updatedWithin on Connecta human tabs', async () => {
+      storeMock.getters.getChatListFilters = {
+        connectaDashboard: 'true',
+        connectaTab: 'minhas',
+        status: 'open',
+      };
+      await reconnectService.fetchConversations();
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        'updateChatListFilters',
+        { page: 1, updatedWithin: null }
+      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith('fetchAllConversations');
+      expect(storeMock.dispatch).not.toHaveBeenCalledWith(
+        'fetchBotConversations',
+        expect.anything()
+      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        'reconcileConversationTab',
+        storeMock.getters.getChatListFilters
+      );
+      expect(emitter.emit).toHaveBeenCalledWith('fetch_conversation_stats');
+      storeMock.getters.getChatListFilters = {
+        assigneeType: 'unassigned',
+        status: 'open',
+      };
+    });
+
+    it('should refetch the Bot membership on the Connecta Bot tab', async () => {
+      storeMock.getters.getChatListFilters = {
+        connectaDashboard: 'true',
+        connectaTab: 'bot',
+        status: 'open',
+        updatedWithin: 999,
+      };
+      await reconnectService.fetchConversations();
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        'updateChatListFilters',
+        { page: 1, updatedWithin: null }
+      );
+      const botCall = storeMock.dispatch.mock.calls.find(
+        call => call[0] === 'fetchBotConversations'
+      );
+      expect(botCall).toBeDefined();
+      expect(botCall[1].page).toBe(1);
+      expect(botCall[1]).not.toHaveProperty('updatedWithin');
+      expect(storeMock.dispatch).not.toHaveBeenCalledWith(
+        'fetchAllConversations'
+      );
+      expect(emitter.emit).toHaveBeenCalledWith('fetch_conversation_stats');
+      storeMock.getters.getChatListFilters = {
+        assigneeType: 'unassigned',
+        status: 'open',
+      };
+    });
+
+    it('should refetch the Bot membership on the legacy Bot tab', async () => {
+      storeMock.getters.getChatListFilters = {
+        conversationType: 'bot',
+        status: 'open',
+        updatedWithin: 999,
+      };
+      await reconnectService.fetchConversations();
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        'updateChatListFilters',
+        { page: 1, updatedWithin: null }
+      );
+      const botCall = storeMock.dispatch.mock.calls.find(
+        call => call[0] === 'fetchBotConversations'
+      );
+      expect(botCall).toBeDefined();
+      expect(botCall[1].page).toBe(1);
+      expect(botCall[1]).not.toHaveProperty('updatedWithin');
+      expect(emitter.emit).toHaveBeenCalledWith('fetch_conversation_stats');
+      storeMock.getters.getChatListFilters = {
+        assigneeType: 'unassigned',
+        status: 'open',
+      };
+    });
   });
 
   describe('fetchFilteredOrSavedConversations', () => {

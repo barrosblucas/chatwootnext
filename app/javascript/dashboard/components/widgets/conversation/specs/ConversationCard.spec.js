@@ -112,4 +112,48 @@ describe('ConversationCard', () => {
     expect(wrapper.text()).toContain('Raiz X | Setor Y | Pessoa W');
     expect(wrapper.text()).not.toContain('Pessoa Z');
   });
+
+  it('passes chat.protocol_opened_at to TimeAgo when present', () => {
+    const protocolOpenedAt = 1700000000;
+    const wrapper = mountComponent({
+      created_at: protocolOpenedAt - 11 * 24 * 60 * 60,
+      protocol_opened_at: protocolOpenedAt,
+    });
+
+    const timeAgo = wrapper.findComponent({ name: 'TimeAgo' });
+    expect(timeAgo.props('createdAtTimestamp')).toBe(protocolOpenedAt);
+    expect(timeAgo.props('isProtocolOpened')).toBe(true);
+  });
+
+  it('prefers chat.protocol_opened_at over connecta.protocol_opened_at', () => {
+    const wrapper = mountComponent(
+      { protocol_opened_at: 1700000000 },
+      {},
+      { connecta: { protocol_opened_at: 1699999999 } }
+    );
+
+    const timeAgo = wrapper.findComponent({ name: 'TimeAgo' });
+    expect(timeAgo.props('createdAtTimestamp')).toBe(1700000000);
+    expect(timeAgo.props('isProtocolOpened')).toBe(true);
+  });
+
+  it('falls back to connecta.protocol_opened_at when chat has none', () => {
+    const wrapper = mountComponent(
+      { created_at: 1700000000 },
+      {},
+      { connecta: { protocol_opened_at: 1700001000 } }
+    );
+
+    const timeAgo = wrapper.findComponent({ name: 'TimeAgo' });
+    expect(timeAgo.props('createdAtTimestamp')).toBe(1700001000);
+    expect(timeAgo.props('isProtocolOpened')).toBe(true);
+  });
+
+  it('falls back to chat.created_at without a protocol', () => {
+    const wrapper = mountComponent({ created_at: 1700000000 }, {}, {});
+
+    const timeAgo = wrapper.findComponent({ name: 'TimeAgo' });
+    expect(timeAgo.props('createdAtTimestamp')).toBe(1700000000);
+    expect(timeAgo.props('isProtocolOpened')).toBe(false);
+  });
 });

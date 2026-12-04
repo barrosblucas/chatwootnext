@@ -11,6 +11,12 @@
     "BOT_CLASSIFICATION_UNAVAILABLE": "Bot classification unavailable — showing the full queue.",
     "ASSIGNEE_TYPE_TABS": {
       "bot": "Bot"
+    },
+    "CHAT_TIME_STAMP": {
+      "PROTOCOL_OPENED": {
+        "LATEST": "Protocol opened",
+        "OLDEST": "Protocol opened at:"
+      }
     }
   }
 }
