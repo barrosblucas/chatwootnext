@@ -5,8 +5,8 @@
 - Regras de negócio afetadas: reconexão do ActionCable/refetch da lista de conversas; abertura do protocolo considerada no momento em que o chamado ganha protocolo (escolha de departamento), preservada entre transferências; ordenação `created_at`/`priority` por abertura do protocolo (COALESCE); tooltip/cards/busca exibindo a abertura.
 - Não deve mudar: regras de visibilidade/ACL e escopo Connecta, payloads para o contato, comportamento de inboxes não Connecta, schema do banco (sem migration).
 - Já feito: Fix 1 (ReconnectService com refetch integral da página 1 + merge defensivo no store, specs Vitest); Fix 2 (`ProtocolOpenedAt`, `activated_at` gravado em `LocalTransaction#activate!`, serialização em lote em Jbuilder/ActionCable/metadata, ordenação via `ConversationFinderHook`, UI TimeAgo/cards/busca + i18n fork `fazer-ai`); 4 correções de revisão (Arel.sql, spec `transferred_out`, helper `**opts`, typo `TIME_STAMP.CREATED`).
-- Pendente: validação no GitHub Actions (`run_foss_spec.yml` e `fazer_ai_i18n.yml`) no branch `fix/connecta-reconnect-protocol-opened-at`.
-- Etapa atual: correções de revisão aplicadas, commit e push do branch, CI despachado.
+- Pendente: CI run `47375000135` passou todos os jobs de código/lint/testes/Brakeman; `security-scan` (`bundle-audit`) falhou apenas em advisories preexistentes do `Gemfile.lock` (`grpc 1.72.0` GHSA-p3vr-xp4c-r8fh, `image_processing 1.12.2` GHSA-jm85-wxjw-3vv5/GHSA-v99p-m5vm-fqqc, `oauth2 2.0.22` GHSA-h4fh-g8xf-8255) idênticos ao `origin/main` (`313dcdad9`), delegados a uma frente separada de dependências; branch em merge para `main` para release EE de produção.
+- Etapa atual: changelog finalizado para o merge em `main` e release EE de produção.
 
 ## Base e produção
 - BASE_SHA: `313dcdad9b3a75bf00b719d3e8a253a00d95e023` (`origin/main` == produção `chatwootnext-rails-1` `/app/.git_sha`)
@@ -36,3 +36,8 @@
 - `actions.js` + `connectaTabs.spec.js`: `merge: true` só com `updatedWithin` truthy (spread condicional); specs normais sem `merge`, preservando `botTab.spec.js`.
 - `helpers.spec.js`: `sortComparator` com `toBeGreaterThan(0)`/`toBeLessThan(0)` (deltas numéricos, não `1`/`-1`).
 - Alinhamento `Layout/HashAlignment` nos jbuilders (`sync`, `filter`, contatos: `protocol_opened_at_map:` na mesma coluna de `formats:`) + `helpers.spec.js:225` em linha única (79 cols, Prettier).
+
+## CI (run 47375000135)
+- Resultado: todos os jobs de código/lint/testes/Brakeman passaram; apenas `security-scan` (`bundle-audit`) falhou.
+- Falha `security-scan` restrita a advisories preexistentes do `Gemfile.lock`, byte-idênticos ao `origin/main` (`313dcdad9`): `grpc 1.72.0` (GHSA-p3vr-xp4c-r8fh), `image_processing 1.12.2` (GHSA-jm85-wxjw-3vv5/GHSA-v99p-m5vm-fqqc), `oauth2 2.0.22` (GHSA-h4fh-g8xf-8255) — delegados a frente separada de dependências, sem alteração neste branch.
+- Sem diff em `db/`, `Gemfile.lock`, `.github/`, `enterprise/`, `script/` vs `origin/main`; `313dcdad9` ancestral do HEAD; `origin/main` == produção (`chatwootnext-rails-1` `/app/.git_sha`).
