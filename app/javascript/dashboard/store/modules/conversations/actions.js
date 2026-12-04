@@ -126,6 +126,7 @@ const actions = {
           tab: params.connectaTab,
           ids: (data.payload || []).map(conversation => conversation.id),
           page: params.page,
+          ...(params?.updatedWithin ? { merge: true } : {}),
         });
         return;
       }
@@ -207,6 +208,7 @@ const actions = {
       commit(types.SET_BOT_CONVERSATIONS, {
         ids: data.payload.map(conversation => conversation.id),
         page: params.page,
+        ...(params?.updatedWithin ? { merge: true } : {}),
       });
       commit(
         types.SET_BOT_LIST_STATUS,

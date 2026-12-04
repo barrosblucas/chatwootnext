@@ -53,7 +53,7 @@ const conversationsWithSubject = computed(() => {
           :email="conversation.contact.email"
           :account-id="accountId"
           :inbox="conversation.inbox"
-          :created-at="conversation.createdAt"
+          :created-at="conversation.protocolOpenedAt || conversation.createdAt"
           :email-subject="conversation.mailSubject"
         />
       </li>

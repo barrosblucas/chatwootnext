@@ -84,9 +84,12 @@ export const mutations = {
   [types.SET_BOT_LIST_STATUS](_state, status) {
     _state.botListStatus = status;
   },
-  [types.SET_BOT_CONVERSATIONS](_state, { ids = [], page = 1 } = {}) {
+  [types.SET_BOT_CONVERSATIONS](
+    _state,
+    { ids = [], page = 1, merge = false } = {}
+  ) {
     _state.botConversationIds =
-      page > 1
+      merge || page > 1
         ? [...new Set([..._state.botConversationIds, ...ids])]
         : [...ids];
   },
@@ -95,11 +98,11 @@ export const mutations = {
   // a malformed dispatch can never pollute another tab's membership.
   [types.SET_CONNECTA_TAB_CONVERSATIONS](
     _state,
-    { tab = null, ids = [], page = 1 } = {}
+    { tab = null, ids = [], page = 1, merge = false } = {}
   ) {
     if (!_state.connectaTabConversationIds[tab]) return;
     _state.connectaTabConversationIds[tab] =
-      page > 1
+      merge || page > 1
         ? [...new Set([..._state.connectaTabConversationIds[tab], ...ids])]
         : [...ids];
   },

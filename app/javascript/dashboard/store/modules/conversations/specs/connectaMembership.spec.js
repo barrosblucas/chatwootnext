@@ -72,6 +72,68 @@ describe('Connecta tab membership', () => {
         todos: [],
       });
     });
+
+    it('preserves existing ids when merge is true even with empty payload', () => {
+      const state = {
+        connectaTabConversationIds: {
+          minhas: [11, 12],
+          aguardando: [],
+          todos: [],
+        },
+      };
+      mutations[types.SET_CONNECTA_TAB_CONVERSATIONS](state, {
+        tab: 'minhas',
+        ids: [],
+        page: 1,
+        merge: true,
+      });
+      expect(state.connectaTabConversationIds.minhas).toEqual([11, 12]);
+    });
+
+    it('merges instead of replacing when merge is true on page null', () => {
+      const state = {
+        connectaTabConversationIds: {
+          minhas: [],
+          aguardando: [11],
+          todos: [],
+        },
+      };
+      mutations[types.SET_CONNECTA_TAB_CONVERSATIONS](state, {
+        tab: 'aguardando',
+        ids: [12],
+        page: null,
+        merge: true,
+      });
+      expect(state.connectaTabConversationIds.aguardando).toEqual([11, 12]);
+    });
+  });
+
+  describe('#SET_BOT_CONVERSATIONS', () => {
+    it('preserves existing ids when merge is true even with empty payload', () => {
+      const state = { botConversationIds: [5, 6] };
+      mutations[types.SET_BOT_CONVERSATIONS](state, {
+        ids: [],
+        page: 1,
+        merge: true,
+      });
+      expect(state.botConversationIds).toEqual([5, 6]);
+    });
+
+    it('merges instead of replacing when merge is true on page null', () => {
+      const state = { botConversationIds: [5] };
+      mutations[types.SET_BOT_CONVERSATIONS](state, {
+        ids: [6],
+        page: null,
+        merge: true,
+      });
+      expect(state.botConversationIds).toEqual([5, 6]);
+    });
+
+    it('replaces ids on page 1 without merge', () => {
+      const state = { botConversationIds: [5, 6] };
+      mutations[types.SET_BOT_CONVERSATIONS](state, { ids: [7], page: 1 });
+      expect(state.botConversationIds).toEqual([7]);
+    });
   });
 
   describe('#getConnectaTabChats', () => {

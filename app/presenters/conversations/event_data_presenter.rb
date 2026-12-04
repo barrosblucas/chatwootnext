@@ -66,7 +66,8 @@ class Conversations::EventDataPresenter < SimpleDelegator
       waiting_since: waiting_since.to_i,
       **push_timestamps,
       **group_left_data,
-      **redirect_origin_data
+      **redirect_origin_data,
+      **protocol_opened_data
     }
   end
 
@@ -96,6 +97,14 @@ class Conversations::EventDataPresenter < SimpleDelegator
   # not, and the key's presence is exactly that.
   def redirect_origin_data
     { redirect_origin_display_id: redirect_origin_display_id }
+  end
+
+  # Abertura original do protocolo (menor activated_at das etapas), em segundos
+  # Unix. Ausente — nunca nil — sem protocolo ativado. Fora de CONTACT_PUSH_KEYS
+  # de propósito: o contato não recebe contexto operacional do protocolo.
+  def protocol_opened_data
+    opened_at = Connecta::Scope::ProtocolOpenedAt.for_conversation(self)
+    opened_at.present? ? { protocol_opened_at: opened_at.to_i } : {}
   end
 
   # Like #push_data but with message text normalized for external integrations (webhooks).

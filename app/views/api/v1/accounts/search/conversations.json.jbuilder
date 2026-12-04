@@ -1,9 +1,12 @@
 json.payload do
   json.conversations do
+    protocol_opened_at_map = Connecta::Scope::ProtocolOpenedAt.for_conversations(@result[:conversations])
     json.array! @result[:conversations] do |conversation|
       json.id conversation.display_id
       json.account_id conversation.account_id
       json.created_at conversation.created_at.to_i
+      opened_at = protocol_opened_at_map[conversation.id]
+      json.protocol_opened_at opened_at.to_i if opened_at.present?
       json.message do
         first_message = conversation.messages.first
         json.partial! 'message', formats: [:json], message: first_message if first_message.present?

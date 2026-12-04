@@ -55,6 +55,16 @@ const voiceCallData = computed(() => {
 
 const unreadCount = computed(() => props.chat.unread_count);
 
+const openedAtTimestamp = computed(
+  () =>
+    props.chat.protocol_opened_at ||
+    props.connecta?.protocol_opened_at ||
+    props.chat.created_at
+);
+const hasProtocolOpenedAt = computed(() =>
+  Boolean(props.chat.protocol_opened_at || props.connecta?.protocol_opened_at)
+);
+
 const slaCardLabel = useTemplateRef('slaCardLabel');
 
 const hasSlaPolicyId = computed(
@@ -206,7 +216,8 @@ const selectedModel = computed({
         <TimeAgo
           :conversation-id="chat.id"
           :last-activity-timestamp="chat.timestamp"
-          :created-at-timestamp="chat.created_at"
+          :created-at-timestamp="openedAtTimestamp"
+          :is-protocol-opened="hasProtocolOpenedAt"
           class="font-440 !text-xs text-n-slate-11"
         />
       </div>

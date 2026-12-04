@@ -1,6 +1,7 @@
 import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { differenceInSeconds } from 'date-fns';
+import { isConnectaDashboardParams } from 'dashboard/helper/connectaDashboardTabs';
 import {
   isAConversationRoute,
   isAInboxViewRoute,
@@ -50,20 +51,38 @@ class ReconnectService {
 
   fetchConversations = async () => {
     const filters = this.store.getters.getChatListFilters;
-    await this.store.dispatch('updateChatListFilters', {
-      page: null,
-      updatedWithin:
-        this.getSecondsSinceDisconnect() + DISCONNECT_DELAY_THRESHOLD,
-    });
-    // The Bot tab is server membership, not the human list: refetching the
-    // human list would leave its departed rows on screen, so page 1 replaces
-    // Bot membership instead (later pages refetch on scroll).
-    if (filters?.conversationType === 'bot') {
-      await this.store.dispatch('fetchBotConversations', {
+    const isConnectaTab = isConnectaDashboardParams(filters);
+    const isBotTab =
+      filters?.conversationType === 'bot' ||
+      (isConnectaTab && filters?.connectaTab === 'bot');
+    // Connecta tabs are server membership replaced on page 1: a partial
+    // updatedWithin refetch would arrive with meta.all_count for the whole
+    // tab but an empty payload, wiping the visible list until F5. Refetch
+    // the full page 1 instead so active threads stay while departed ones
+    // leave cleanly; pagination restarts at page 1.
+    if (isBotTab) {
+      await this.store.dispatch('updateChatListFilters', {
+        page: 1,
+        updatedWithin: null,
+      });
+      const botFilters = {
         ...this.store.getters.getChatListFilters,
         page: 1,
+      };
+      delete botFilters.updatedWithin;
+      await this.store.dispatch('fetchBotConversations', botFilters);
+    } else if (isConnectaTab) {
+      await this.store.dispatch('updateChatListFilters', {
+        page: 1,
+        updatedWithin: null,
       });
+      await this.store.dispatch('fetchAllConversations');
     } else {
+      await this.store.dispatch('updateChatListFilters', {
+        page: null,
+        updatedWithin:
+          this.getSecondsSinceDisconnect() + DISCONNECT_DELAY_THRESHOLD,
+      });
       await this.store.dispatch('fetchAllConversations');
     }
     // Reset the updatedWithin in the store chat list filter after fetching conversations when the user is reconnected

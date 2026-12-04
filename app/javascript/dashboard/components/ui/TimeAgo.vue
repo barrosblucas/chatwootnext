@@ -28,6 +28,10 @@ export default {
       type: [String, Number],
       default: '',
     },
+    isProtocolOpened: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -46,11 +50,12 @@ export default {
     createdAt() {
       const createdTimeDiff = Date.now() - this.createdAtTimestamp * 1000;
       const isBeforeAMonth = createdTimeDiff > DAY_IN_MILLI_SECONDS * 30;
+      const keyPrefix = this.isProtocolOpened
+        ? 'CHAT_LIST.CHAT_TIME_STAMP.PROTOCOL_OPENED'
+        : 'CHAT_LIST.CHAT_TIME_STAMP.CREATED';
       return !isBeforeAMonth
-        ? `${this.$t('CHAT_LIST.CHAT_TIME_STAMP.CREATED.LATEST')} ${
-            this.createdAtTimeAgo
-          }`
-        : `${this.$t('CHAT_LIST.CHAT_TIME_STAMP.CREATED.OLDEST')} ${dateFormat(
+        ? `${this.$t(`${keyPrefix}.LATEST`)} ${this.createdAtTimeAgo}`
+        : `${this.$t(`${keyPrefix}.OLDEST`)} ${dateFormat(
             this.createdAtTimestamp
           )}`;
     },

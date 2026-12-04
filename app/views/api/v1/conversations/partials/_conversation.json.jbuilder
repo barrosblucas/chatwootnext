@@ -48,6 +48,9 @@ json.muted conversation.muted?
 json.snoozed_until conversation.snoozed_until
 json.status conversation.status
 json.created_at conversation.created_at.to_i
+has_opened_map = defined?(protocol_opened_at_map) && !protocol_opened_at_map.nil?
+opened_at = has_opened_map ? protocol_opened_at_map[conversation.id] : Connecta::Scope::ProtocolOpenedAt.for_conversation(conversation)
+json.protocol_opened_at opened_at.to_i if opened_at.present?
 json.updated_at conversation.updated_at.to_f
 json.timestamp conversation.last_activity_at.to_i
 json.first_reply_created_at conversation.first_reply_created_at.to_i
