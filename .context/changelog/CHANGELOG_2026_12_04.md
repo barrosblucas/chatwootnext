@@ -35,3 +35,4 @@
 - `connectaMembership.spec.js`: fechamento `});` de `#SET_BOT_CONVERSATIONS` + objetos 3-chaves multilinha.
 - `actions.js` + `connectaTabs.spec.js`: `merge: true` só com `updatedWithin` truthy (spread condicional); specs normais sem `merge`, preservando `botTab.spec.js`.
 - `helpers.spec.js`: `sortComparator` com `toBeGreaterThan(0)`/`toBeLessThan(0)` (deltas numéricos, não `1`/`-1`).
+- Alinhamento `Layout/HashAlignment` nos jbuilders (`sync`, `filter`, contatos: `protocol_opened_at_map:` na mesma coluna de `formats:`) + `helpers.spec.js:225` em linha única (79 cols, Prettier).

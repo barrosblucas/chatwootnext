@@ -222,9 +222,7 @@ describe('#sortComparator with protocol_opened_at', () => {
   it('falls back to created_at on created_at_desc when neither has a protocol', () => {
     const older = { id: 1, created_at: 100 };
     const newer = { id: 2, created_at: 200 };
-    expect(sortComparator(older, newer, 'created_at_desc')).toBeGreaterThan(
-      0
-    );
+    expect(sortComparator(older, newer, 'created_at_desc')).toBeGreaterThan(0);
     expect(sortComparator(newer, older, 'created_at_desc')).toBeLessThan(0);
   });
 
